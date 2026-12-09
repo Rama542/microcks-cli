@@ -41,6 +41,10 @@ func ExitCodeFor(err error) int {
 	switch {
 	case err == nil:
 		return 0
+	case isHealthExitError(err):
+		var healthErr healthExitError
+		stderrors.As(err, &healthErr)
+		return healthErr.code
 	case stderrors.Is(err, errors.ErrTestFailed):
 		// A clean run with a non-conforming result — pytest-style exit 1.
 		return 1
@@ -65,7 +69,7 @@ func Handle(err error) {
 }
 
 func printError(w io.Writer, err error) {
-	if err == nil || stderrors.Is(err, errors.ErrTestFailed) {
+	if err == nil || stderrors.Is(err, errors.ErrTestFailed) || isHealthExitError(err) {
 		return
 	}
 	var usageErr *usageError
@@ -73,4 +77,9 @@ func printError(w io.Writer, err error) {
 		fmt.Fprint(w, usageErr.usage)
 	}
 	fmt.Fprintln(w, err)
+}
+
+func isHealthExitError(err error) bool {
+	var healthErr healthExitError
+	return stderrors.As(err, &healthErr)
 }

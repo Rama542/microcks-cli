@@ -25,6 +25,8 @@ Note that `1` means "the tool ran fine and the API violated its contract" — no
 >1 = errored) and pytest (1 = tests failed). It lets CI tell "your API is broken"
 apart from "my pipeline is broken".
 
+`microcks health` uses `0` for healthy, `1` for an unreachable or invalid Microcks API response, and `2` when Microcks responds but a checked subsystem is degraded. These command-specific results do not change the exit codes used by other commands.
+
 ## Terminology
 
 - **Failure Kind** — the category of *why* an operation could not complete

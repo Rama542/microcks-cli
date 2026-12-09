@@ -149,6 +149,7 @@ func TestConfigureDockerHost_InspectContextNonUnixEndpoint(t *testing.T) {
 	userSockFile := filepath.Join(userSockDir, "docker.sock")
 	require.NoError(t, os.WriteFile(userSockFile, []byte(""), 0o600))
 	t.Setenv("HOME", tempHome)
+	t.Setenv("USERPROFILE", tempHome)
 
 	defer func() {
 		currentGOOS = origGOOS
@@ -176,6 +177,7 @@ func TestConfigureDockerHost_FallbackToUserSocket(t *testing.T) {
 	userSockFile := filepath.Join(userSockDir, "docker.sock")
 	require.NoError(t, os.WriteFile(userSockFile, []byte(""), 0o600))
 	t.Setenv("HOME", tempHome)
+	t.Setenv("USERPROFILE", tempHome)
 
 	defer func() {
 		currentGOOS = origGOOS
@@ -196,7 +198,9 @@ func TestConfigureDockerHost_NeitherContextNorUserSocketAvailable(t *testing.T) 
 	currentGOOS = "darwin"
 	defaultSocketPath = filepath.Join(t.TempDir(), "nonexistent.sock")
 	execCommandContext = mockExecCommandContext("HELPER_DOCKER_FAIL=1")
-	t.Setenv("HOME", t.TempDir())
+	tempHome := t.TempDir()
+	t.Setenv("HOME", tempHome)
+	t.Setenv("USERPROFILE", tempHome)
 
 	defer func() {
 		currentGOOS = origGOOS

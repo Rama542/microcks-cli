@@ -67,6 +67,7 @@ microcks [command] [flags]
 | `logout`     | Log out and remove authentication from a given context   | [`logout`](documentation/cmd/logout.md)         |
 | `context`    | Manage CLI contexts (list, use, delete)                  | [`context`](documentation/cmd/context.md)       |
 | `capabilities` | List machine-readable CLI capabilities                 | [`capabilities`](documentation/cmd/capabilities.md) |
+| `health`     | Check Microcks reachability and subsystem health       | [`health`](documentation/cmd/health.md)         |
 | `start`      | Start a local Microcks instance via Docker/Podman        | [`start`](documentation/cmd/start.md)           |
 | `stop`       | Stop a local Microcks instance                           | [`stop`](documentation/cmd/stop.md)             |
 | `import`     | Import API spec files from local filesystem              | [`import`](documentation/cmd/import.md)         |

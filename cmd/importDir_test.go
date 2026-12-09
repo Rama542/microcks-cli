@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -68,15 +69,39 @@ func (m *MockFileSystem) Walk(root string, walkFn filepath.WalkFunc) error {
 		return err
 	}
 
-	for path, isDir := range m.Files {
-        if path == root || strings.HasPrefix(path, root+string(filepath.Separator)) {
-			info := &MockFileInfo{name: filepath.Base(path), isDir: isDir}
-			if err := walkFn(path, info, nil); err != nil {
-				return err
-			}
+	paths := make([]string, 0, len(m.Files))
+	for path := range m.Files {
+		if mockPathWithin(root, path) {
+			paths = append(paths, path)
+		}
+	}
+	sort.Strings(paths)
+
+	skippedDir := ""
+	for _, path := range paths {
+		if skippedDir != "" && mockPathWithin(skippedDir, path) && path != skippedDir {
+			continue
+		}
+		if skippedDir != "" && !mockPathWithin(skippedDir, path) {
+			skippedDir = ""
+		}
+		isDir := m.Files[path]
+		info := &MockFileInfo{name: filepath.Base(path), isDir: isDir}
+		err := walkFn(path, info, nil)
+		if err == filepath.SkipDir && isDir {
+			skippedDir = path
+			continue
+		}
+		if err != nil {
+			return err
 		}
 	}
 	return nil
+}
+
+func mockPathWithin(root, path string) bool {
+	rel, err := filepath.Rel(root, path)
+	return err == nil && rel != ".." && !filepath.IsAbs(rel) && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
 
 func (m *MockFileSystem) ReadDir(name string) ([]os.DirEntry, error) {

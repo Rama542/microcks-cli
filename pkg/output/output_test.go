@@ -218,7 +218,7 @@ func TestGitHubActionsFileLineAnnotation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"title=GET /products", "file=" + spec, "line=7"} {
+	for _, want := range []string{"title=GET /products", "file=" + escapeProperty(spec), "line=7"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("annotation missing %q\n%s", want, out)
 		}

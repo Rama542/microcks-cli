@@ -48,6 +48,7 @@ const serviceLookupPageSize = 100
 // MicrocksClient allows interacting with Microcks APIs
 type MicrocksClient interface {
 	HttpClient() *http.Client
+	CheckHealth(asyncMinionURL string) (HealthReport, error)
 	GetKeycloakURL() (string, error)
 	SetOAuthToken(oauthToken string)
 	ListServices(page int, size int) ([]Service, error)
@@ -146,15 +147,15 @@ type OAuth2ClientContext struct {
 
 type ClientOptions struct {
 	RequestContext context.Context
-	ServerAddr   string
-	Context      string
-	ConfigPath   string
-	AuthToken    string
-	InsecureTLS  bool
-	Verbose      bool
-	CaCertPaths  string
-	ClientId     string
-	ClientSecret string
+	ServerAddr     string
+	Context        string
+	ConfigPath     string
+	AuthToken      string
+	InsecureTLS    bool
+	Verbose        bool
+	CaCertPaths    string
+	ClientId       string
+	ClientSecret   string
 }
 
 type microcksClient struct {
